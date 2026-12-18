@@ -62,6 +62,19 @@ SOCE_PATH="${OPENMS_ROOT}/${SOCE}"
   exit 2
 }
 
+SOCE_ACTUAL_SHA256=$(sha256sum "${SOCE_PATH}" | cut -d' ' -f1)
+if [[ "${SOCE_ACTUAL_SHA256}" != "${SOCE_SHA256}" ]]; then
+  echo "ERROR: S. cellulosum FASTA sha256 mismatch: ${SOCE_ACTUAL_SHA256} != ${SOCE_SHA256}" >&2
+  exit 3
+fi
+
+# This opt-in path keeps the checksum guard hermetically testable without
+# downloading the large benchmark inputs. It has no effect on normal runs.
+if [[ "${PXD028735_VERIFY_SOCE_ONLY:-0}" == "1" ]]; then
+  echo "verified S. cellulosum FASTA sha256: ${SOCE_ACTUAL_SHA256}"
+  exit 0
+fi
+
 mkdir -p "${OUT_DIR}"
 
 fetch() { # fetch <url> <out-path> <expected-size> [expected-sha256]
